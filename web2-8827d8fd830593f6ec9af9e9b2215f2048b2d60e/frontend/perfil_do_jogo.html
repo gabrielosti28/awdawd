@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nível — Pellizzola Brothers</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .level-hero {
+      background:var(--bg-card); border:3px solid var(--border2);
+      display:grid; grid-template-columns:320px 1fr; gap:0;
+      margin-top:28px; overflow:hidden; animation:fadeUp .4s ease both;
+    }
+    .level-thumb-big {
+      width:320px; height:220px;
+      background:linear-gradient(160deg,#0a2e0a 0%,#091428 60%,#1a0d2e 100%);
+      display:flex; align-items:center; justify-content:center;
+      font-size:64px; border-right:3px solid var(--border2); flex-shrink:0;
+    }
+    .level-info { padding:24px 28px; display:flex; flex-direction:column; justify-content:center; }
+    .level-info h1 { font-family:'Press Start 2P',monospace; font-size:13px; color:var(--text); letter-spacing:1px; margin-bottom:8px; }
+    .level-desc { font-family:'VT323',monospace; font-size:20px; color:var(--text-muted); font-style:italic; margin-bottom:20px; }
+    .level-meta { display:flex; gap:28px; margin-bottom:24px; }
+    .level-meta-item { text-align:center; }
+    .level-meta-item .val { font-family:'Press Start 2P',monospace; font-size:14px; color:var(--accent); display:block; }
+    .level-meta-item .lbl { font-size:12px; color:var(--text-dim); margin-top:4px; }
+    .level-actions { display:flex; gap:12px; align-items:center; }
+    .similar-section { margin-top:40px; animation:fadeUp .4s .15s ease both; }
+    .similar-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .similar-card { background:var(--bg-card); border:2px solid var(--border); overflow:hidden; cursor:pointer; text-decoration:none; color:inherit; display:block; transition:border-color .15s,transform .15s; }
+    .similar-card:hover { border-color:var(--accent); transform:translateY(-3px); }
+    .similar-card .thumb { height:80px; font-size:28px; border:none; border-bottom:2px solid var(--border); }
+    .similar-card-info { padding:8px 10px; }
+    .similar-card-info h4 { font-family:'Press Start 2P',monospace; font-size:6px; color:var(--text); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .similar-card-info p { font-size:10px; color:var(--text-muted); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .similar-card-stats { padding:6px 10px; border-top:1px solid var(--border); font-size:10px; color:var(--text-dim); display:flex; gap:8px; }
+    .more-card { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:140px; border:2px dashed var(--border2) !important; }
+    .more-card span { font-size:28px; color:var(--text-muted); }
+    .more-card p { font-family:'Press Start 2P',monospace; font-size:6px; color:var(--text-muted); margin-top:8px; letter-spacing:1px; }
+    .skeleton { background:var(--border); animation:pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+    @media (max-width:700px) {
+      .level-hero { grid-template-columns:1fr; }
+      .level-thumb-big { width:100%; height:180px; border-right:none; border-bottom:3px solid var(--border2); }
+      .similar-grid { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand">❖ <span>PELLIZZOLA</span> BROTHERS</a>
+  <ul class="nav-links">
+    <li><a href="index.html">HOME</a></li>
+    <li><a href="niveis.html">NÍVEIS</a></li>
+    <li><a href="login.html" id="nav-auth">ENTRAR</a></li>
+  </ul>
+</nav>
+
+<div class="page" id="main">
+  <!-- preenchido dinamicamente -->
+  <div class="level-hero" style="margin-top:28px;">
+    <div class="level-thumb-big"><span class="skeleton" style="width:80px;height:60px;display:block;"></span></div>
+    <div class="level-info">
+      <div class="skeleton" style="height:16px;width:70%;margin-bottom:12px;">&nbsp;</div>
+      <div class="skeleton" style="height:12px;width:50%;margin-bottom:20px;">&nbsp;</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+const EMOJIS = ['🌴','🦷','🎵','🔫','👢','🥁','🏆','🍄','⭐','🎮'];
+function emojiFor(id){ return EMOJIS[(id-1)%EMOJIS.length]; }
+
+const loggedUser = JSON.parse(sessionStorage.getItem('pb_user') || 'null');
+if (loggedUser) {
+  document.getElementById('nav-auth').textContent = loggedUser.username.toUpperCase();
+  document.getElementById('nav-auth').href = `perfil_do_usuario.html?id=${loggedUser.id}`;
+}
+
+function getLevelId() {
+  const p = new URLSearchParams(location.search);
+  return parseInt(p.get('id')) || 1;
+}
+
+async function loadLevel() {
+  const id = getLevelId();
+  let level;
+
+  try {
+    level = await fetch(`${API}/levels/${id}`).then(r => {
+      if (!r.ok) throw new Error('not found');
+      return r.json();
+    });
+  } catch(e) {
+    // fallback estático
+    level = {
+      id: 1, name: 'Meu Nivel Bacana', description: 'Bacanices Bananas',
+      downloads: 11, likes: 10, author_id: 1, author_name: 'xx_poste_xx',
+      similar: [
+        {id:2,name:'Meu Nivel Bacana 2',description:'Os dentes de Berenice',downloads:11,likes:9},
+        {id:6,name:"Sgt. Pepper's...",description:'Your day brea...',downloads:11,likes:10},
+        {id:4,name:'Revolver',description:'The one and only Billy Shears!',downloads:8,likes:6},
+      ]
+    };
+  }
+
+  document.title = `${level.name} — Pellizzola Brothers`;
+
+  const similarCards = (level.similar || []).map(s => `
+    <a href="perfil_do_jogo.html?id=${s.id}" class="similar-card fade-up">
+      <div class="thumb">${emojiFor(s.id)}</div>
+      <div class="similar-card-info">
+        <h4>${s.name}</h4>
+        <p>${s.description ? '"' + s.description + '"' : ''}</p>
+      </div>
+      <div class="similar-card-stats"><span>⬇${s.downloads}</span><span>♥${s.likes}</span></div>
+    </a>`).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="level-hero">
+      <div class="level-thumb-big">${emojiFor(level.id)}</div>
+      <div class="level-info">
+        <h1>${level.name}</h1>
+        <div class="level-desc">${level.description ? '"' + level.description + '"' : ''}</div>
+        <div class="level-meta">
+          <div class="level-meta-item">
+            <span class="val" id="dl-count">${level.downloads}</span>
+            <div class="lbl">⬇ Downloads</div>
+          </div>
+          <div class="level-meta-item">
+            <span class="val" id="like-count" style="color:var(--star)">${level.likes}</span>
+            <div class="lbl">♥ Curtidas</div>
+          </div>
+        </div>
+        <div class="level-actions">
+          <button class="btn btn-green" id="dl-btn" onclick="handleDownload(${level.id})">⬇ DOWNLOAD</button>
+          <button class="btn btn-outline" id="like-btn" onclick="handleLike(${level.id})">♥ CURTIR</button>
+          <a href="perfil_do_usuario.html?id=${level.author_id}" class="btn btn-outline">👤 ${level.author_name.toUpperCase()}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="similar-section">
+      <p class="section-title">NÍVEIS SEMELHANTES</p>
+      <div class="similar-grid">
+        ${similarCards}
+        <a href="niveis.html" class="similar-card more-card fade-up">
+          <span>→</span><p>VER MAIS</p>
+        </a>
+      </div>
+    </div>`;
+}
+
+async function handleDownload(id) {
+  const btn = document.getElementById('dl-btn');
+  btn.textContent = '✔ BAIXADO!';
+  btn.style.background = '#555';
+  btn.style.boxShadow = 'none';
+  try { await fetch(`${API}/levels/${id}/download`, {method:'POST'}); } catch(e){}
+  const el = document.getElementById('dl-count');
+  if (el) el.textContent = parseInt(el.textContent) + 1;
+  setTimeout(() => {
+    btn.textContent = '⬇ DOWNLOAD';
+    btn.style.background = '';
+    btn.style.boxShadow = '';
+  }, 2500);
+}
+
+async function handleLike(id) {
+  const btn = document.getElementById('like-btn');
+  btn.style.background = 'var(--star)';
+  btn.style.color = '#000';
+  try { await fetch(`${API}/levels/${id}/like`, {method:'POST'}); } catch(e){}
+  const el = document.getElementById('like-count');
+  if (el) el.textContent = parseInt(el.textContent) + 1;
+}
+
+loadLevel();
+</script>
+</body>
+</html>

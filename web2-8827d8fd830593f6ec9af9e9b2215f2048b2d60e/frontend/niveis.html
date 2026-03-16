@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Níveis — Pellizzola Brothers</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .levels-header { padding: 36px 0 24px; animation: fadeUp .4s ease both; }
+    .levels-header h1 { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--text); letter-spacing: 2px; margin-bottom: 20px; }
+    .search-wrap { position: relative; max-width: 600px; }
+    .search-wrap::before { content:'🔍'; position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:14px; z-index:1; }
+    .search-box { padding-left: 36px; }
+    .levels-list { margin-top: 28px; }
+    .level-row-link { display: block; text-decoration: none; color: inherit; }
+    .level-row { border-bottom: 1px solid var(--border); }
+    .empty-state { text-align:center; padding:60px 20px; color:var(--text-muted); font-family:'VT323',monospace; font-size:22px; }
+    .skeleton-row { display:flex; gap:14px; padding:12px 14px; background:var(--bg-card); border:2px solid var(--border); margin-bottom:6px; }
+    .skeleton { background:var(--border); animation:pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand">❖ <span>PELLIZZOLA</span> BROTHERS</a>
+  <ul class="nav-links">
+    <li><a href="index.html">HOME</a></li>
+    <li><a href="niveis.html" class="active">NÍVEIS</a></li>
+    <li><a href="login.html" id="nav-auth">ENTRAR</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="levels-header">
+    <h1>NÍVEIS</h1>
+    <div class="search-wrap">
+      <input class="search-box" id="searchInput" type="text" placeholder="PESQUISAR..." oninput="filterLevels()">
+    </div>
+  </div>
+
+  <div class="levels-list" id="levelsList">
+    <!-- skeletons enquanto carrega -->
+    ${[1,2,3].map(() => `
+    <div class="skeleton-row">
+      <div class="skeleton" style="width:80px;height:56px;"></div>
+      <div style="flex:1"><div class="skeleton" style="height:12px;width:60%;margin-bottom:8px;"></div><div class="skeleton" style="height:10px;width:40%;"></div></div>
+    </div>`).join('')}
+  </div>
+  <div id="emptyState" class="empty-state" style="display:none">NENHUM NÍVEL ENCONTRADO_</div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+const EMOJIS = ['🌴','🦷','🎵','🔫','👢','🥁','🏆','🍄','⭐','🎮'];
+function emojiFor(id){ return EMOJIS[(id-1)%EMOJIS.length]; }
+
+let allLevels = [];
+
+// Atualiza nav se logado
+const loggedUser = JSON.parse(sessionStorage.getItem('pb_user') || 'null');
+if (loggedUser) {
+  document.getElementById('nav-auth').textContent = loggedUser.username.toUpperCase();
+  document.getElementById('nav-auth').href = `perfil_do_usuario.html?id=${loggedUser.id}`;
+}
+
+async function loadLevels() {
+  try {
+    allLevels = await fetch(`${API}/levels`).then(r => r.json());
+  } catch(e) {
+    // fallback estático
+    allLevels = [
+      {id:1,name:'Meu Nivel Bacana',description:'Bacanices Bananas',downloads:11,likes:10,author_name:'xx_poste_xx'},
+      {id:2,name:'Meu Nivel Bacana 2',description:'Os dentes de Berenice',downloads:11,likes:9,author_name:'xx_poste_xx'},
+      {id:3,name:'A Extraordinaria Jornada de Henrique',description:'I have a feeling this album will become a classic.',downloads:0,likes:0,author_name:'BillyShears'},
+      {id:4,name:'Revolver',description:'The one and only Billy Shears!',downloads:8,likes:6,author_name:'BillyShears'},
+      {id:5,name:'Eu Acompanho as Botas Douradas',description:'JacaboMassola',downloads:3,likes:2,author_name:'JacaboMassola'},
+      {id:6,name:"Sgt. Pepper's...",description:'Your day brea...',downloads:11,likes:10,author_name:'xx_poste_xx'},
+    ];
+  }
+  renderLevels(allLevels);
+}
+
+function renderLevels(levels) {
+  const list = document.getElementById('levelsList');
+  if (levels.length === 0) {
+    list.innerHTML = '';
+    document.getElementById('emptyState').style.display = '';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  list.innerHTML = levels.map((l,i) => `
+    <a href="perfil_do_jogo.html?id=${l.id}" class="level-row-link">
+      <div class="level-row fade-up" style="animation-delay:${i*0.05}s">
+        <div class="thumb-sm">${emojiFor(l.id)}</div>
+        <div class="level-row-info">
+          <h3>${l.name}</h3>
+          <p>${l.description ? '"' + l.description + '"' : ''}</p>
+        </div>
+        <div class="level-row-stats">
+          <span>⬇ ${l.downloads}</span>
+          <span>♥ ${l.likes}</span>
+        </div>
+        <div class="dl-btn">⬇</div>
+      </div>
+    </a>`).join('');
+}
+
+function filterLevels() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = allLevels.filter(l =>
+    l.name.toLowerCase().includes(q) ||
+    (l.description || '').toLowerCase().includes(q)
+  );
+  renderLevels(filtered);
+}
+
+loadLevels();
+</script>
+</body>
+</html>

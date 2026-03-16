@@ -1,0 +1,328 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-dark:     #0d0d1a;
+  --bg-nav:      #1a1a3e;
+  --bg-card:     #12122a;
+  --bg-card2:    #1e1e40;
+  --accent:      #4caf50;
+  --accent-glow: #4caf5066;
+  --accent2:     #2196f3;
+  --text:        #e8e8ff;
+  --text-dim:    #8888bb;
+  --text-muted:  #555580;
+  --border:      #2a2a55;
+  --border2:     #3a3a66;
+  --star:        #ffdd57;
+  --pixel:       2px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,.07) 3px,
+    rgba(0,0,0,.07) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── NAVBAR ── */
+nav {
+  background: var(--bg-nav);
+  border-bottom: 3px solid var(--border2);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  gap: 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,.6);
+}
+
+.nav-brand {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--star);
+  text-decoration: none;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.nav-brand span { color: #fff; }
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: color .15s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+/* ── PIXEL BUTTON ── */
+.btn {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: transform .1s, box-shadow .1s;
+  image-rendering: pixelated;
+}
+.btn:active { transform: translateY(2px); }
+
+.btn-green {
+  background: var(--accent);
+  color: #000;
+  box-shadow: 0 4px 0 #2d6e2d, inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-green:hover { box-shadow: 0 6px 0 #2d6e2d, 0 0 20px var(--accent-glow); }
+
+.btn-blue {
+  background: var(--accent2);
+  color: #fff;
+  box-shadow: 0 4px 0 #0d5fa1, inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-blue:hover { box-shadow: 0 6px 0 #0d5fa1, 0 0 20px rgba(33,150,243,.4); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  box-shadow: none;
+}
+.btn-outline:hover { background: var(--accent); color: #000; }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  padding: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.card:hover { border-color: var(--border2); box-shadow: 0 4px 24px rgba(0,0,0,.5); }
+
+/* ── LEVEL THUMBNAIL ── */
+.thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, #1a3a1a 0%, #0d1f3e 50%, #2a1a3a 100%);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  overflow: hidden;
+  image-rendering: pixelated;
+  position: relative;
+}
+
+.thumb-sm {
+  width: 80px;
+  height: 56px;
+  min-width: 80px;
+  background: linear-gradient(135deg, #1a3a1a 0%, #0d1f3e 100%);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  image-rendering: pixelated;
+}
+
+/* ── PIXEL AVATAR ── */
+.avatar {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #2a2a5a, #1a1a3a);
+  border: 3px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.avatar-lg {
+  width: 120px;
+  height: 120px;
+  font-size: 48px;
+}
+
+/* ── DOWNLOAD ICON ── */
+.dl-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border: 2px solid #2d6e2d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .15s;
+  font-size: 16px;
+}
+.dl-btn:hover { background: #66cc6a; }
+
+/* ── STAT BADGE ── */
+.stat { font-size: 13px; color: var(--text-dim); }
+.stat strong { color: var(--text); font-size: 15px; }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 20px 0;
+}
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+}
+
+/* ── SEARCH BOX ── */
+.search-box {
+  width: 100%;
+  background: var(--bg-dark);
+  border: 2px solid var(--border2);
+  color: var(--text);
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  padding: 8px 12px;
+  outline: none;
+  letter-spacing: 1px;
+}
+.search-box:focus { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+.search-box::placeholder { color: var(--text-muted); }
+
+/* ── PAGE WRAPPER ── */
+.page { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+/* ── LEVEL ROW (list view) ── */
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  margin-bottom: 6px;
+  transition: border-color .15s;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.level-row:hover { border-color: var(--accent); }
+.level-row-info { flex: 1; min-width: 0; }
+.level-row-info h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.level-row-info p { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-style: italic; }
+.level-row-stats { display: flex; gap: 16px; font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+
+/* ── GRID CARDS ── */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+@media (max-width: 768px) {
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ── PIXEL BORDER DECORATION ── */
+.pixel-border {
+  position: relative;
+}
+.pixel-border::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background: linear-gradient(45deg, var(--accent), var(--accent2), var(--accent));
+  z-index: -1;
+  opacity: .4;
+}
+
+/* ── GAME PIXEL ART (CSS sprites) ── */
+.sprite { image-rendering: pixelated; }
+
+/* ── HIGHLIGHT BADGE ── */
+.badge {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 3px 6px;
+  letter-spacing: 1px;
+}
+.badge-green { background: var(--accent); color: #000; }
+.badge-yellow { background: var(--star); color: #000; }
+
+/* ── ANIMATIONS ── */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes glitch {
+  0%,100%{transform:translate(0)}
+  20%{transform:translate(-2px,1px)}
+  40%{transform:translate(2px,-1px)}
+  60%{transform:translate(-1px,2px)}
+}
+
+.fade-up { animation: fadeUp .4s ease both; }
+.fade-up:nth-child(2) { animation-delay: .05s; }
+.fade-up:nth-child(3) { animation-delay: .10s; }
+.fade-up:nth-child(4) { animation-delay: .15s; }
+.fade-up:nth-child(5) { animation-delay: .20s; }
+.fade-up:nth-child(6) { animation-delay: .25s; }
+
+.cursor-blink::after { content:'_'; animation: blink 1s step-end infinite; }

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pellizzola Brothers</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero { padding: 48px 0 36px; animation: fadeUp .5s ease both; }
+    .hero-greeting {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 3vw, 22px);
+      color: var(--text); letter-spacing: 2px; line-height: 1.6;
+    }
+    .hero-greeting em {
+      color: var(--star); font-style: normal; position: relative;
+    }
+    .hero-greeting em::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 3px; background: var(--star);
+    }
+    .featured-cols {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px;
+    }
+    .featured-level { background: var(--bg-card); border: 3px solid var(--border2); overflow: hidden; }
+    .featured-level .thumb {
+      aspect-ratio: 4/3; border: none; border-bottom: 3px solid var(--border2);
+      font-size: 48px; background: linear-gradient(160deg,#0d2e0d 0%,#0a1428 60%,#1a0d2e 100%);
+    }
+    .featured-level-info { padding: 16px; }
+    .featured-level-info h2 {
+      font-family: 'Press Start 2P', monospace; font-size: 10px;
+      color: var(--text); margin-bottom: 6px; letter-spacing: 1px;
+    }
+    .featured-level-info p { font-size: 13px; color: var(--text-muted); font-style: italic; margin-bottom: 12px; }
+    .featured-stats { display: flex; gap: 20px; margin-bottom: 14px; font-size: 14px; color: var(--text-dim); }
+    .featured-stats span strong { color: var(--text); }
+    .featured-creator {
+      background: var(--bg-card); border: 3px solid var(--border2); padding: 20px;
+    }
+    .creator-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .creator-header h2 {
+      font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--star); letter-spacing: 1px;
+    }
+    .creator-bio { font-family: 'VT323', monospace; font-size: 18px; color: var(--text-muted); margin-bottom: 4px; font-style: italic; }
+    .creator-followers { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+    .creator-mini-levels h4 {
+      font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 10px;
+    }
+    .col-header {
+      font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-dim);
+      letter-spacing: 3px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border);
+    }
+    .mini-level {
+      display: flex; gap: 10px; align-items: center; padding: 8px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer; transition: padding-left .15s;
+      text-decoration: none; color: inherit;
+    }
+    .mini-level:hover { padding-left: 6px; border-color: var(--accent); }
+    .mini-level:last-child { border-bottom: none; }
+    .mini-level-info h4 { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--text); }
+    .mini-level-info p { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-style: italic; }
+    .mini-level-stats { margin-left: auto; font-size: 11px; color: var(--text-dim); text-align: right; white-space: nowrap; }
+    .skeleton { background: var(--border); border-radius: 2px; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+    @media (max-width: 700px) { .featured-cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand">❖ <span>PELLIZZOLA</span> BROTHERS</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">HOME</a></li>
+    <li><a href="niveis.html">NÍVEIS</a></li>
+    <li><a href="login.html" id="nav-auth">ENTRAR</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <div class="hero-greeting cursor-blink">BOA TARDE, <em id="greeting-name">VISITANTE</em>!</div>
+  </div>
+
+  <div class="featured-cols">
+    <div>
+      <p class="col-header">▶ NÍVEL EM DESTAQUE</p>
+      <div class="featured-level fade-up" id="featured-level">
+        <div class="thumb" style="display:flex;align-items:center;justify-content:center;">
+          <div class="skeleton" style="width:80px;height:40px;"></div>
+        </div>
+        <div class="featured-level-info">
+          <h2 class="skeleton" style="height:14px;width:70%;margin-bottom:10px;">&nbsp;</h2>
+          <p class="skeleton" style="height:12px;width:50%;">&nbsp;</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="col-header">★ CRIADOR EM DESTAQUE</p>
+      <div class="featured-creator fade-up" id="featured-creator">
+        <div class="creator-header">
+          <div class="avatar avatar-lg skeleton">&nbsp;</div>
+          <div style="flex:1">
+            <div class="skeleton" style="height:14px;width:60%;margin-bottom:8px;">&nbsp;</div>
+            <div class="skeleton" style="height:12px;width:40%;">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+// Saudação personalizada se logado
+const loggedUser = JSON.parse(sessionStorage.getItem('pb_user') || 'null');
+if (loggedUser) {
+  document.getElementById('greeting-name').textContent = loggedUser.username.toUpperCase();
+  document.getElementById('nav-auth').textContent = loggedUser.username.toUpperCase();
+  document.getElementById('nav-auth').href = `perfil_do_usuario.html?id=${loggedUser.id}`;
+}
+
+// Emojis decorativos por ID de nível
+const EMOJIS = ['🌴','🦷','🎵','🔫','👢','🥁','🏆','🍄','⭐','🎮'];
+function emojiFor(id) { return EMOJIS[(id - 1) % EMOJIS.length]; }
+
+async function loadHome() {
+  try {
+    // Nível em destaque
+    const lvl = await fetch(`${API}/levels/featured`).then(r => r.json());
+    document.getElementById('featured-level').innerHTML = `
+      <div class="thumb" style="font-size:52px;filter:drop-shadow(0 0 12px #4caf5088);">
+        ${emojiFor(lvl.id)}
+      </div>
+      <div class="featured-level-info">
+        <h2>${lvl.name}</h2>
+        <p>${lvl.description ? '"' + lvl.description + '"' : ''}</p>
+        <div class="featured-stats">
+          <span>⬇ Downloads: <strong>${lvl.downloads}</strong></span>
+          <span>♥ Curtidas: <strong>${lvl.likes}</strong></span>
+        </div>
+        <a href="perfil_do_jogo.html?id=${lvl.id}" class="btn btn-green">⬇ VER NÍVEL</a>
+      </div>`;
+
+    // Criador em destaque = autor do nível em destaque
+    const usr = await fetch(`${API}/users/${lvl.author_id}`).then(r => r.json());
+    const levelCards = usr.levels.slice(0, 2).map(l => `
+      <a href="perfil_do_jogo.html?id=${l.id}" class="mini-level">
+        <div class="thumb-sm">${emojiFor(l.id)}</div>
+        <div class="mini-level-info">
+          <h4>${l.name}</h4>
+          <p>${l.description ? '"' + l.description + '"' : ''}</p>
+        </div>
+        <div class="mini-level-stats">⬇${l.downloads} ♥${l.likes}</div>
+      </a>`).join('');
+
+    document.getElementById('featured-creator').innerHTML = `
+      <div class="creator-header">
+        <div class="avatar avatar-lg">👤</div>
+        <div>
+          <h2>${usr.username.toUpperCase()}</h2>
+          <div class="creator-bio">${usr.bio ? '"' + usr.bio + '"' : ''}</div>
+          <div class="creator-followers">Níveis: <strong style="color:var(--text)">${usr.levels.length}</strong></div>
+          <a href="perfil_do_usuario.html?id=${usr.id}" class="btn btn-outline" style="margin-top:8px">VER PERFIL</a>
+        </div>
+      </div>
+      <div class="creator-mini-levels">
+        <h4>NÍVEIS CRIADOS</h4>
+        ${levelCards}
+        <a href="perfil_do_usuario.html?id=${usr.id}" class="mini-level">
+          <div class="mini-level-info"><h4>...</h4><p>ver todos</p></div>
+          <div class="mini-level-stats" style="color:var(--accent)">→</div>
+        </a>
+      </div>`;
+  } catch (e) {
+    console.warn('API offline — exibindo dados estáticos', e);
+    document.getElementById('featured-level').innerHTML = `
+      <div class="thumb" style="font-size:52px;">🌴</div>
+      <div class="featured-level-info">
+        <h2>MEU NIVEL BACANA</h2><p>"Bacanices Bananas"</p>
+        <div class="featured-stats"><span>⬇ Downloads: <strong>11</strong></span><span>♥ Curtidas: <strong>10</strong></span></div>
+        <a href="perfil_do_jogo.html?id=1" class="btn btn-green">⬇ VER NÍVEL</a>
+      </div>`;
+    document.getElementById('featured-creator').innerHTML = `
+      <div class="creator-header">
+        <div class="avatar avatar-lg">👤</div>
+        <div><h2>XX_POSTE_XX</h2><div class="creator-bio">"Viva Jesus"</div>
+        <a href="perfil_do_usuario.html?id=1" class="btn btn-outline" style="margin-top:8px">VER PERFIL</a></div>
+      </div>`;
+  }
+}
+
+loadHome();
+</script>
+</body>
+</html>
